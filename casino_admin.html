@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evolution Admin Console</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080b12;--bg2:#0d1117;--bg3:#111620;--bg4:#171d2b;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);
+  --gold:#f0b429;--gold-dim:rgba(240,180,41,0.15);
+  --cyan:#00d4ff;--cyan-dim:rgba(0,212,255,0.12);
+  --green:#22d47a;--green-dim:rgba(34,212,122,0.12);
+  --red:#ff4757;--red-dim:rgba(255,71,87,0.12);
+  --orange:#ff8c42;--purple:#9b59b6;
+  --txt:#e8ecf4;--txt2:#7a8499;--txt3:#3d4a5c;
+  --sidebar-w:248px;--header-h:60px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--txt);font-family:'Noto Sans KR',sans-serif;font-size:13px;display:flex;}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sidebar-w);height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;z-index:100;}
+.sidebar-logo{height:var(--header-h);display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid var(--border);}
+.logo-mark{width:32px;height:32px;background:linear-gradient(135deg,var(--gold),#d4930a);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#000;font-family:'Bebas Neue',sans-serif;flex-shrink:0;}
+.logo-text{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:var(--txt);line-height:1;}
+.logo-sub{font-size:9px;color:var(--gold);letter-spacing:3px;font-family:'JetBrains Mono',monospace;}
+.admin-badge{margin:14px 14px 8px;background:linear-gradient(135deg,rgba(240,180,41,0.1),rgba(240,180,41,0.04));border:1px solid rgba(240,180,41,0.2);border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:10px;}
+.admin-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#e8931a);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#000;flex-shrink:0;}
+.admin-name{font-size:12px;font-weight:700;color:var(--txt);}
+.admin-role{font-size:9px;color:var(--gold);letter-spacing:1px;display:flex;align-items:center;gap:4px;font-family:'JetBrains Mono',monospace;}
+.role-dot{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);}
+.sidebar-nav{flex:1;padding:6px 10px;overflow-y:auto;scrollbar-width:none;}
+.sidebar-nav::-webkit-scrollbar{display:none}
+.nav-group{font-size:9px;letter-spacing:2px;color:var(--txt3);text-transform:uppercase;padding:12px 10px 5px;font-family:'JetBrains Mono',monospace;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;cursor:pointer;color:var(--txt2);font-size:12px;font-weight:500;position:relative;margin-bottom:1px;transition:background 0.15s,color 0.15s;user-select:none;}
+.nav-item:hover{background:var(--bg3);color:var(--txt);}
+.nav-item.active{background:var(--cyan-dim);color:var(--cyan);}
+.nav-item.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:2px;border-radius:0 2px 2px 0;background:var(--cyan);box-shadow:0 0 8px var(--cyan);}
+.nav-ico{font-size:15px;width:18px;text-align:center;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:10px;font-family:'JetBrains Mono',monospace;}
+.nav-badge.green{background:var(--green);}
+.sidebar-footer{padding:12px 16px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.sf-btn{font-size:11px;color:var(--txt3);cursor:pointer;display:flex;align-items:center;gap:4px;background:none;border:none;font-family:inherit;transition:color 0.2s;}
+.sf-btn:hover{color:var(--red);}
+
+/* ── MAIN ── */
+.main-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.header{height:var(--header-h);background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:14px;flex-shrink:0;}
+.header-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;color:var(--txt);}
+.header-crumb{font-size:11px;color:var(--txt3);font-family:'JetBrains Mono',monospace;}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.header-search{position:relative;}
+.header-search input{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:7px 12px 7px 32px;color:var(--txt);font-family:inherit;font-size:12px;width:200px;outline:none;transition:border-color 0.2s;}
+.header-search input:focus{border-color:var(--cyan);}
+.header-search::before{content:'🔍';position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:11px;opacity:0.4;}
+.hbtn{width:34px;height:34px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--txt2);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;position:relative;}
+.hbtn:hover{background:var(--bg4);color:var(--txt);}
+.hbtn-dot{position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 6px var(--red);}
+.live-time{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--txt3);padding:6px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;}
+
+/* ── CONTENT ── */
+.content{flex:1;overflow-y:auto;padding:22px 24px;scrollbar-width:thin;scrollbar-color:var(--bg4) transparent;}
+.content::-webkit-scrollbar{width:4px;}
+.content::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px;}
+
+/* PAGE 전환 */
+.page{display:none;}
+.page.active{display:block;animation:fadeUp 0.3s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ── QUICK BAR ── */
+.quick-bar{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
+.qbtn{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--txt2);font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.qbtn:hover{background:var(--bg3);color:var(--txt);border-color:var(--border2);}
+.qbtn.primary{background:var(--cyan-dim);color:var(--cyan);border-color:rgba(0,212,255,0.2);}
+.qbtn.primary:hover{background:rgba(0,212,255,0.2);}
+.qbtn.danger:hover{background:var(--red-dim);color:var(--red);border-color:rgba(255,71,87,0.3);}
+.qbtn.success{background:var(--green-dim);color:var(--green);border-color:rgba(34,212,122,0.2);}
+
+/* ── STAT GRID ── */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden;cursor:default;transition:border-color 0.2s,transform 0.2s;}
+.stat-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--al);}
+.stat-card.gold{--al:linear-gradient(90deg,var(--gold),transparent);}
+.stat-card.cyan{--al:linear-gradient(90deg,var(--cyan),transparent);}
+.stat-card.green{--al:linear-gradient(90deg,var(--green),transparent);}
+.stat-card.red{--al:linear-gradient(90deg,var(--red),transparent);}
+.stat-card.purple{--al:linear-gradient(90deg,var(--purple),transparent);}
+.stat-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.stat-label{font-size:11px;color:var(--txt2);font-weight:500;}
+.stat-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;}
+.stat-icon.gold{background:var(--gold-dim);}
+.stat-icon.cyan{background:var(--cyan-dim);}
+.stat-icon.green{background:var(--green-dim);}
+.stat-icon.red{background:var(--red-dim);}
+.stat-icon.purple{background:rgba(155,89,182,0.15);}
+.stat-value{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:600;color:var(--txt);margin-bottom:5px;line-height:1;}
+.stat-change{font-size:11px;display:flex;align-items:center;gap:4px;}
+.stat-change.up{color:var(--green);}
+.stat-change.dn{color:var(--red);}
+.stat-change.neu{color:var(--txt3);}
+
+/* ── SECTION CARD ── */
+.sec-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:16px;}
+.sec-head{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.sec-title{font-size:13px;font-weight:700;color:var(--txt);}
+.sec-sub{font-size:11px;color:var(--txt2);margin-top:2px;}
+.sec-actions{display:flex;gap:6px;}
+
+/* ── DATA TABLE ── */
+table.dtbl{width:100%;border-collapse:collapse;}
+table.dtbl th{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--txt3);font-weight:600;padding:9px 16px;text-align:left;border-bottom:1px solid var(--border);background:var(--bg);font-family:'JetBrains Mono',monospace;}
+table.dtbl td{padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.03);font-size:12px;color:var(--txt2);transition:background 0.1s;}
+table.dtbl tr:hover td{background:rgba(255,255,255,0.02);}
+table.dtbl tr:last-child td{border-bottom:none;}
+.td-game{display:flex;align-items:center;gap:10px;}
+.g-ico{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;background:var(--bg3);flex-shrink:0;}
+.td-name{font-size:12px;font-weight:600;color:var(--txt);}
+.td-cat{font-size:10px;color:var(--txt3);margin-top:1px;}
+.pill{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:700;padding:3px 8px;border-radius:20px;font-family:'JetBrains Mono',monospace;}
+.pill.live{background:var(--green-dim);color:var(--green);}
+.pill.off{background:var(--red-dim);color:var(--red);}
+.pill.maint{background:rgba(255,140,66,0.12);color:var(--orange);}
+.pill.excl{background:var(--gold-dim);color:var(--gold);}
+.pill.new{background:var(--red-dim);color:var(--red);}
+.mono{font-family:'JetBrains Mono',monospace;color:var(--txt);}
+.toggle-btn{width:34px;height:17px;border-radius:9px;cursor:pointer;border:none;position:relative;transition:background 0.3s;flex-shrink:0;}
+.toggle-btn.on{background:var(--green);}
+.toggle-btn.off{background:var(--txt3);}
+.toggle-btn::after{content:'';position:absolute;top:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:left 0.25s;}
+.toggle-btn.on::after{left:19px;}
+.toggle-btn.off::after{left:2px;}
+
+/* ── GAME CATEGORY TABS ── */
+.cat-tabs{display:flex;gap:4px;padding:14px 18px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.cat-tab{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:11px;font-weight:600;color:var(--txt2);border:1px solid transparent;transition:all 0.15s;white-space:nowrap;}
+.cat-tab:hover{background:var(--bg3);color:var(--txt);}
+.cat-tab.active{background:var(--cyan-dim);color:var(--cyan);border-color:rgba(0,212,255,0.2);}
+.cat-tab .ct-count{font-family:'JetBrains Mono',monospace;font-size:9px;background:rgba(255,255,255,0.08);padding:1px 5px;border-radius:4px;}
+
+/* ── CHART ── */
+.chart-wrap{padding:16px 18px;}
+svg.chart{width:100%;height:160px;}
+.c-grid line{stroke:rgba(255,255,255,0.04);}
+.c-area{fill:url(#cg);}
+.c-line{fill:none;stroke:var(--cyan);stroke-width:2;stroke-linejoin:round;}
+.c-dot{fill:var(--cyan);stroke:var(--bg2);stroke-width:2;}
+.chart-labels{display:flex;justify-content:space-between;padding:0 2px;margin-top:6px;}
+.c-lbl{font-size:9px;color:var(--txt3);font-family:'JetBrains Mono',monospace;}
+
+/* ── ROW LAYOUTS ── */
+.row2{display:grid;grid-template-columns:1fr 300px;gap:14px;margin-bottom:16px;}
+.row3{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+
+/* ── LOG ── */
+.log-body{padding:4px 0;max-height:280px;overflow-y:auto;scrollbar-width:none;}
+.log-body::-webkit-scrollbar{display:none}
+.log-item{display:flex;align-items:flex-start;gap:10px;padding:7px 16px;border-bottom:1px solid rgba(255,255,255,0.02);animation:logIn 0.3s ease both;}
+@keyframes logIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.log-dot{width:7px;height:7px;border-radius:50%;margin-top:4px;flex-shrink:0;}
+.log-txt{font-size:11px;color:var(--txt2);line-height:1.5;flex:1;}
+.log-txt b{color:var(--txt);font-weight:600;}
+.log-time{font-size:10px;color:var(--txt3);font-family:'JetBrains Mono',monospace;padding-top:2px;white-space:nowrap;}
+
+/* ── ONLINE RING ── */
+.ring-wrap{display:flex;align-items:center;justify-content:center;padding:14px 0;}
+svg.ring{width:120px;height:120px;}
+.r-bg{fill:none;stroke:var(--bg3);stroke-width:10;}
+.r-fg{fill:none;stroke:var(--cyan);stroke-width:10;stroke-linecap:round;stroke-dasharray:326;stroke-dashoffset:100;filter:drop-shadow(0 0 6px var(--cyan));transform:rotate(-90deg);transform-origin:60px 60px;}
+.bd-row{display:flex;align-items:center;gap:10px;padding:5px 0;}
+.bd-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.bd-name{font-size:11px;color:var(--txt2);flex:1;}
+.bd-val{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--txt);}
+.bd-pct{font-size:10px;color:var(--txt3);}
+
+/* ── USER CARDS ── */
+.user-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 16px;}
+.u-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:border-color 0.2s,transform 0.15s;}
+.u-card:hover{border-color:var(--border2);transform:translateY(-1px);}
+.u-av{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#000;flex-shrink:0;}
+.u-nm{font-size:12px;font-weight:700;color:var(--txt);}
+.u-id{font-size:10px;color:var(--txt3);font-family:'JetBrains Mono',monospace;}
+.u-bal{text-align:right;margin-left:auto;}
+.u-bn{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--gold);}
+.u-bl{font-size:9px;color:var(--txt3);}
+
+/* ── MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:500;display:none;align-items:center;justify-content:center;}
+.modal-bg.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:24px;width:440px;max-width:90vw;box-shadow:0 24px 64px rgba(0,0,0,0.6);}
+.modal-title{font-size:15px;font-weight:700;color:var(--txt);margin-bottom:6px;}
+.modal-sub{font-size:11px;color:var(--txt2);margin-bottom:20px;}
+.form-row{margin-bottom:14px;}
+.form-label{font-size:11px;color:var(--txt2);margin-bottom:6px;display:block;}
+.form-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--txt);font-family:inherit;font-size:12px;outline:none;transition:border-color 0.2s;}
+.form-input:focus{border-color:var(--cyan);}
+.form-select{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--txt);font-family:inherit;font-size:12px;outline:none;cursor:pointer;}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;}
+
+/* ── TOAST ── */
+.toast-container{position:fixed;top:72px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:6px;}
+.toast{background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:11px 15px;font-size:12px;color:var(--txt);display:flex;align-items:center;gap:10px;box-shadow:0 8px 32px rgba(0,0,0,0.5);animation:toastIn 0.3s ease;min-width:220px;}
+@keyframes toastIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+
+/* ── BADGE PILL ── */
+.tag{display:inline-flex;align-items:center;font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;font-family:'JetBrains Mono',monospace;}
+.tag.excl{background:var(--gold-dim);color:var(--gold);}
+.tag.new{background:var(--red-dim);color:var(--red);}
+.tag.salon{background:var(--cyan-dim);color:var(--cyan);}
+
+.divider{height:1px;background:var(--border);margin:4px 0;}
+
+/* ── GAME MANAGEMENT GRID ── */
+.gm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px 16px;}
+.gm-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 14px;transition:border-color 0.2s,transform 0.15s;}
+.gm-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.gm-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
+.gm-ico-wrap{width:36px;height:36px;border-radius:9px;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:16px;}
+.gm-status-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+.gm-name{font-size:12px;font-weight:700;color:var(--txt);margin-bottom:3px;}
+.gm-meta{font-size:10px;color:var(--txt3);}
+.gm-stats{display:flex;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.gm-stat{display:flex;flex-direction:column;gap:2px;}
+.gm-stat-val{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--txt);}
+.gm-stat-lbl{font-size:9px;color:var(--txt3);}
+
+/* ═══════════════════════════════════════════════
+   MOBILE RESPONSIVE  —  Admin Console
+═══════════════════════════════════════════════ */
+
+/* ── 모바일 오버레이 사이드바 배경 ── */
+.sidebar-overlay{
+  display:none;
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.6);
+  z-index:90;
+  backdrop-filter:blur(2px);
+}
+.sidebar-overlay.open{display:block;}
+
+/* ── 햄버거 버튼 (모바일 전용) ── */
+.mob-menu-btn{
+  display:none;
+  width:36px;height:36px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:8px;color:var(--txt2);font-size:16px;
+  align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;
+  transition:all 0.2s;
+}
+.mob-menu-btn:hover{background:var(--bg4);color:var(--txt);}
+
+/* ── 모바일 하단 탭바 ── */
+.mob-tabbar{
+  display:none;
+  position:fixed;bottom:0;left:0;right:0;
+  height:58px;
+  background:var(--bg2);
+  border-top:1px solid var(--border);
+  z-index:200;
+  flex-direction:row;
+  align-items:stretch;
+}
+.mob-tab{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:3px;cursor:pointer;
+  color:var(--txt3);font-size:10px;font-weight:500;
+  transition:color 0.15s;
+  border:none;background:none;font-family:inherit;
+  padding:0;
+}
+.mob-tab:hover{color:var(--txt2);}
+.mob-tab.active{color:var(--cyan);}
+.mob-tab-ico{font-size:18px;line-height:1;}
+
+/* ── stat grid 모바일 ── */
+@media (max-width: 768px) {
+
+  /* body/html 스크롤 허용 */
+  html,body{overflow:auto;height:auto;}
+  body{flex-direction:column;}
+
+  /* 사이드바: 오프캔버스 슬라이드 */
+  .sidebar{
+    position:fixed;
+    top:0;left:0;bottom:0;
+    width:280px;
+    transform:translateX(-100%);
+    transition:transform 0.28s cubic-bezier(0.4,0,0.2,1);
+    z-index:100;
+    height:100vh;
+  }
+  .sidebar.open{transform:translateX(0);}
+  .sidebar-overlay{display:block;opacity:0;pointer-events:none;transition:opacity 0.28s;}
+  .sidebar-overlay.open{opacity:1;pointer-events:all;}
+
+  /* 메인랩: 전체 너비 */
+  .main-wrap{width:100%;overflow:hidden;min-height:100vh;flex-direction:column;}
+
+  /* 헤더 */
+  .header{padding:0 14px;gap:8px;height:52px;flex-shrink:0;}
+  .header-title{font-size:16px;}
+  .header-crumb{display:none;}
+  .header-right{gap:6px;}
+  .header-search{display:none;}
+  .mob-menu-btn{display:flex;}
+  .live-time{font-size:10px;padding:5px 8px;}
+
+  /* 콘텐츠 */
+  .content{
+    padding:14px 12px 70px; /* 하단 탭바 공간 확보 */
+    overflow-y:auto;
+    flex:1;
+  }
+
+  /* 스탯 그리드: 2열 */
+  .stat-grid{grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px;}
+  .stat-value{font-size:18px;}
+  .stat-label{font-size:10px;}
+  .stat-icon{width:26px;height:26px;font-size:12px;}
+
+  /* row2: 1열 */
+  .row2{grid-template-columns:1fr;gap:10px;margin-bottom:12px;}
+  .row3{grid-template-columns:1fr;gap:10px;margin-bottom:12px;}
+
+  /* 퀵바 */
+  .quick-bar{gap:6px;margin-bottom:14px;}
+  .qbtn{font-size:10px;padding:6px 10px;gap:4px;}
+
+  /* 섹션 카드 */
+  .sec-card{border-radius:10px;margin-bottom:12px;}
+  .sec-head{padding:12px 14px;}
+  .sec-title{font-size:12px;}
+
+  /* 데이터 테이블 스크롤 */
+  .sec-card .dtbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  table.dtbl{min-width:600px;}
+  table.dtbl th{padding:8px 12px;font-size:8px;}
+  table.dtbl td{padding:8px 12px;font-size:11px;}
+
+  /* 카테고리 탭 스크롤 */
+  .cat-tabs{
+    flex-wrap:nowrap;overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;padding:10px 12px;gap:6px;
+  }
+  .cat-tabs::-webkit-scrollbar{display:none;}
+  .cat-tab{white-space:nowrap;font-size:10px;padding:5px 10px;}
+
+  /* 차트 */
+  .chart-wrap{padding:12px 14px;}
+  svg.chart{height:120px;}
+
+  /* 링 차트 */
+  .ring-wrap{padding:10px 0;}
+  svg.ring{width:100px;height:100px;}
+
+  /* 유저 그리드 */
+  .user-grid{grid-template-columns:1fr 1fr;gap:6px;padding:10px 12px;}
+  .u-card{padding:10px;gap:8px;}
+  .u-av{width:28px;height:28px;font-size:11px;}
+  .u-nm{font-size:11px;}
+  .u-id{font-size:9px;}
+  .u-bn{font-size:11px;}
+
+  /* 로그 */
+  .log-item{padding:6px 12px;}
+  .log-txt{font-size:10px;}
+
+  /* 하단 탭바 표시 */
+  .mob-tabbar{display:flex;}
+
+  /* 모달 */
+  .modal{width:92vw;padding:18px;}
+  .modal-title{font-size:14px;}
+
+  /* 폼 */
+  .form-input,.form-select{font-size:12px;padding:8px 10px;}
+
+  /* 게임 관리 검색바 */
+  #game-search{max-width:100% !important;}
+}
+
+/* ── 소형 모바일 390px ── */
+@media (max-width: 390px) {
+  .stat-grid{gap:6px;}
+  .stat-value{font-size:16px;}
+  .content{padding:10px 10px 70px;}
+  .user-grid{grid-template-columns:1fr;}
+  .quick-bar .qbtn:nth-child(n+4){display:none;} /* 소형화면: 버튼 3개만 */
+}
+
+</style>
+</head>
+<body>
+
+<!-- 모바일 오버레이 -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">EV</div>
+    <div>
+      <div class="logo-text">Evolution</div>
+      <div class="logo-sub">Admin Console</div>
+    </div>
+  </div>
+
+  <div class="admin-badge">
+    <div class="admin-avatar">A</div>
+    <div>
+      <div class="admin-name">Admin Master</div>
+      <div class="admin-role"><span class="role-dot"></span> SUPER ADMIN</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-group">메인</div>
+    <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="nav-ico">📊</span> 대시보드</div>
+    <div class="nav-item" onclick="showPage('analytics',this)"><span class="nav-ico">📈</span> 분석 / 통계</div>
+    <div class="nav-item" onclick="showPage('monitor',this)"><span class="nav-ico">🖥️</span> 실시간 모니터</div>
+
+    <div class="nav-group">게임 관리</div>
+    <div class="nav-item" onclick="showPage('games',this)"><span class="nav-ico">🃏</span> 바카라 &amp; 식보 <span class="nav-badge green" id="nb-bac">25</span></div>
+    <div class="nav-item" onclick="showPage('games',this)"><span class="nav-ico">⬛</span> 블랙잭 <span class="nav-badge green" id="nb-bj">35</span></div>
+    <div class="nav-item" onclick="showPage('games',this)"><span class="nav-ico">🐉</span> 하이로 &amp; 드래곤타이거 <span class="nav-badge green" id="nb-hl">12</span></div>
+    <div class="nav-item" onclick="showPage('games',this)"><span class="nav-ico">🎡</span> 게임 쇼 <span class="nav-badge green" id="nb-gs">32</span></div>
+    <div class="nav-item" onclick="showPage('games',this)"><span class="nav-ico">🎰</span> 룰렛 <span class="nav-badge green" id="nb-rl">27</span></div>
+    <div class="nav-item" onclick="showPage('games',this)"><span class="nav-ico">♠️</span> 포커 <span class="nav-badge green" id="nb-pk">8</span></div>
+    <div class="nav-item" onclick="showPage('games',this)"><span class="nav-ico">♟️</span> 보드 게임 <span class="nav-badge green" id="nb-bd">15</span></div>
+    <div class="nav-item" onclick="showPage('games',this)"><span class="nav-ico">⚡</span> 인스턴트 게임 <span class="nav-badge" id="nb-ig">1</span></div>
+    <div class="nav-item" onclick="showPage('games',this)"><span class="nav-ico">👤</span> 1인칭 <span class="nav-badge" id="nb-fp">1</span></div>
+    <div class="nav-item" onclick="showPage('gamemgmt',this)"><span class="nav-ico">⚙️</span> 전체 게임 관리</div>
+
+    <div class="nav-group">유저 관리</div>
+    <div class="nav-item" onclick="showPage('users',this)"><span class="nav-ico">👥</span> 유저 목록</div>
+    <div class="nav-item" onclick="showPage('deposit',this)"><span class="nav-ico">💳</span> 입출금 <span class="nav-badge">3</span></div>
+    <div class="nav-item" onclick="showPage('ban',this)"><span class="nav-ico">🚫</span> 제재 관리</div>
+
+    <div class="nav-group">시스템</div>
+    <div class="nav-item" onclick="showPage('notif',this)"><span class="nav-ico">🔔</span> 알림 <span class="nav-badge">7</span></div>
+    <div class="nav-item" onclick="showPage('logs',this)"><span class="nav-ico">🔐</span> 보안 로그</div>
+    <div class="nav-item" onclick="showPage('settings',this)"><span class="nav-ico">🛡️</span> 권한 / 설정</div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="sf-btn" onclick="showToast('⚙️','설정 페이지로 이동합니다.')">⚙️ 설정</button>
+    <button class="sf-btn" onclick="showToast('🔴','로그아웃 되었습니다.')">🔴 로그아웃</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main-wrap">
+  <header class="header">
+    <div>
+      <div class="header-title" id="page-title">대시보드</div>
+      <div class="header-crumb" id="page-crumb">Evolution Admin / 대시보드</div>
+    </div>
+    <button class="mob-menu-btn" onclick="toggleSidebar()" title="메뉴">☰</button>
+    <div class="header-right">
+      <div class="header-search"><input type="text" placeholder="검색..."></div>
+      <button class="hbtn" onclick="showToast('🔔','알림 7건이 있습니다.')">🔔<span class="hbtn-dot"></span></button>
+      <button class="hbtn" onclick="showToast('🔄','새로고침 완료')">🔄</button>
+      <button class="hbtn" onclick="document.documentElement.requestFullscreen?.()">⛶</button>
+      <div class="live-time" id="live-time">--:--:--</div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ════════════════════════════════
+         PAGE: 대시보드
+    ════════════════════════════════ -->
+    <div class="page active" id="pg-dashboard">
+      <div class="quick-bar">
+        <button class="qbtn primary" onclick="openModal('addGame')">➕ 게임 추가</button>
+        <button class="qbtn" onclick="showToast('📢','공지가 발송되었습니다.')">📢 공지 발송</button>
+        <button class="qbtn" onclick="showToast('💾','DB 백업 완료')">💾 DB 백업</button>
+        <button class="qbtn" onclick="showToast('📊','리포트 생성 완료')">📊 리포트</button>
+        <button class="qbtn danger" onclick="showToast('⚠️','긴급 점검 모드로 전환합니다.')">⚠️ 긴급 점검</button>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card gold">
+          <div class="stat-header"><span class="stat-label">총 베팅액 (오늘)</span><div class="stat-icon gold">💰</div></div>
+          <div class="stat-value">₩4,326만</div>
+          <div class="stat-change up">↑ +12.4% 전일 대비</div>
+        </div>
+        <div class="stat-card cyan">
+          <div class="stat-header"><span class="stat-label">현재 접속자</span><div class="stat-icon cyan">👥</div></div>
+          <div class="stat-value" id="sv-users">5</div>
+          <div class="stat-change up" id="sv-users-c">↑ 실시간</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-header"><span class="stat-label">활성 게임 수</span><div class="stat-icon green">🎯</div></div>
+          <div class="stat-value">156</div>
+          <div class="stat-change up">↑ 전체 정상</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-header"><span class="stat-label">오류 / 점검 중</span><div class="stat-icon red">⚠️</div></div>
+          <div class="stat-value">0</div>
+          <div class="stat-change neu">— 이상 없음</div>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="sec-card">
+          <div class="sec-head">
+            <div><div class="sec-title">베팅 추이</div><div class="sec-sub">시간대별 베팅 현황</div></div>
+            <div class="sec-actions">
+              <span class="cat-tab active" onclick="setTab(this)">1H</span>
+              <span class="cat-tab" onclick="setTab(this)">6H</span>
+              <span class="cat-tab" onclick="setTab(this)">24H</span>
+              <span class="cat-tab" onclick="setTab(this)">7D</span>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <svg class="chart" viewBox="0 0 600 160" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#00d4ff" stop-opacity="0.25"/>
+                  <stop offset="100%" stop-color="#00d4ff" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <g class="c-grid">
+                <line x1="0" y1="40" x2="600" y2="40"/>
+                <line x1="0" y1="80" x2="600" y2="80"/>
+                <line x1="0" y1="120" x2="600" y2="120"/>
+              </g>
+              <path class="c-area" id="chart-area" d=""/>
+              <path class="c-line" id="chart-line" d=""/>
+              <g id="chart-dots"></g>
+            </svg>
+            <div class="chart-labels" id="chart-labels"></div>
+          </div>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-head"><div class="sec-title">카테고리별 접속자</div></div>
+          <div class="ring-wrap">
+            <svg class="ring" viewBox="0 0 120 120">
+              <circle class="r-bg" cx="60" cy="60" r="52"/>
+              <circle class="r-fg" cx="60" cy="60" r="52"/>
+              <text text-anchor="middle" dominant-baseline="middle" x="60" y="55" fill="#e8ecf4" font-size="19" font-weight="700" font-family="JetBrains Mono,monospace">5</text>
+              <text text-anchor="middle" dominant-baseline="middle" x="60" y="72" fill="#7a8499" font-size="10">명 접속중</text>
+            </svg>
+          </div>
+          <div style="padding:0 16px 14px;">
+            <div class="bd-row"><div class="bd-dot" style="background:var(--cyan)"></div><div class="bd-name">바카라 / 식보</div><div class="bd-val">2</div><div class="bd-pct">40%</div></div>
+            <div class="bd-row"><div class="bd-dot" style="background:var(--gold)"></div><div class="bd-name">게임 쇼</div><div class="bd-val">1</div><div class="bd-pct">20%</div></div>
+            <div class="bd-row"><div class="bd-dot" style="background:var(--green)"></div><div class="bd-name">블랙잭</div><div class="bd-val">1</div><div class="bd-pct">20%</div></div>
+            <div class="bd-row"><div class="bd-dot" style="background:var(--orange)"></div><div class="bd-name">룰렛</div><div class="bd-val">1</div><div class="bd-pct">20%</div></div>
+            <div class="bd-row"><div class="bd-dot" style="background:var(--purple)"></div><div class="bd-name">하이로 / 드래곤타이거</div><div class="bd-val">0</div><div class="bd-pct">—</div></div>
+            <div class="bd-row"><div class="bd-dot" style="background:var(--red)"></div><div class="bd-name">포커 / 기타</div><div class="bd-val">0</div><div class="bd-pct">—</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row3">
+        <div class="sec-card">
+          <div class="sec-head">
+            <div><div class="sec-title">최근 게임 활동</div></div>
+            <button class="qbtn primary" style="font-size:10px;padding:5px 10px;" onclick="showPage('gamemgmt',document.querySelector('.nav-item:nth-child(11)'))">전체 관리 →</button>
+          </div>
+          <div class="dtbl-wrap"><table class="dtbl" id="dash-game-table">
+            <thead><tr><th>게임명</th><th>카테고리</th><th>상태</th><th>접속자</th><th>ON/OFF</th></tr></thead>
+            <tbody id="dash-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-head"><div class="sec-title">시스템 로그</div><div class="sec-sub" style="margin-top:2px">실시간 이벤트</div></div>
+          <div class="log-body" id="log-body"></div>
+        </div>
+      </div>
+
+      <div class="sec-card">
+        <div class="sec-head">
+          <div class="sec-title">최근 접속 유저</div>
+          <span style="font-size:11px;color:var(--txt2);cursor:pointer;" onclick="showPage('users',null)">전체보기 ›</span>
+        </div>
+        <div class="user-grid" id="user-grid"></div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════
+         PAGE: 전체 게임 관리 (카테고리 탭)
+    ════════════════════════════════ -->
+    <div class="page" id="pg-gamemgmt">
+      <div class="quick-bar">
+        <button class="qbtn primary" onclick="openModal('addGame')">➕ 게임 추가</button>
+        <button class="qbtn success" onclick="showToast('✅','모든 게임이 활성화되었습니다.')">▶ 전체 활성화</button>
+        <button class="qbtn danger" onclick="showToast('⚠️','모든 게임이 점검 모드로 전환됩니다.')">⏸ 전체 점검</button>
+        <button class="qbtn" onclick="showToast('📊','게임 리포트를 생성합니다.')">📊 리포트</button>
+      </div>
+
+      <!-- 카테고리 탭 -->
+      <div class="sec-card">
+        <div class="cat-tabs" id="cat-tabs">
+          <span class="cat-tab active" onclick="filterCat('전체',this)">전체 <span class="ct-count" id="ct-all">156</span></span>
+          <span class="cat-tab" onclick="filterCat('바카라',this)">🃏 바카라 &amp; 식보 <span class="ct-count">25</span></span>
+          <span class="cat-tab" onclick="filterCat('블랙잭',this)">⬛ 블랙잭 <span class="ct-count">35</span></span>
+          <span class="cat-tab" onclick="filterCat('하이로',this)">🐉 하이로 &amp; 드래곤타이거 <span class="ct-count">12</span></span>
+          <span class="cat-tab" onclick="filterCat('게임쇼',this)">🎡 게임 쇼 <span class="ct-count">32</span></span>
+          <span class="cat-tab" onclick="filterCat('룰렛',this)">🎰 룰렛 <span class="ct-count">27</span></span>
+          <span class="cat-tab" onclick="filterCat('포커',this)">♠️ 포커 <span class="ct-count">8</span></span>
+          <span class="cat-tab" onclick="filterCat('보드',this)">♟️ 보드 게임 <span class="ct-count">15</span></span>
+          <span class="cat-tab" onclick="filterCat('인스턴트',this)">⚡ 인스턴트 <span class="ct-count">1</span></span>
+          <span class="cat-tab" onclick="filterCat('1인칭',this)">👤 1인칭 <span class="ct-count">1</span></span>
+        </div>
+
+        <div style="padding:10px 16px;display:flex;gap:8px;border-bottom:1px solid var(--border);">
+          <input type="text" class="form-input" placeholder="게임명 검색..." style="max-width:260px;padding:7px 12px;" oninput="searchGames(this.value)" id="game-search">
+          <select class="form-select" style="max-width:120px;padding:7px 10px;" onchange="filterStatus(this.value)">
+            <option value="">전체 상태</option>
+            <option value="live">LIVE</option>
+            <option value="maint">점검 중</option>
+            <option value="off">OFF</option>
+          </select>
+        </div>
+
+        <div class="dtbl-wrap"><table class="dtbl">
+          <thead>
+            <tr>
+              <th style="width:32px">#</th>
+              <th>게임명</th>
+              <th>카테고리</th>
+              <th>태그</th>
+              <th>상태</th>
+              <th>접속자</th>
+              <th>최소 베팅</th>
+              <th>ON/OFF</th>
+              <th>관리</th>
+            </tr>
+          </thead>
+          <tbody id="gm-tbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- 나머지 페이지들: 간단 placeholder -->
+    <div class="page" id="pg-analytics">
+      <div class="sec-card"><div class="sec-head"><div class="sec-title">📈 분석 / 통계</div></div>
+        <div style="padding:40px;text-align:center;color:var(--txt2)">통계 데이터를 불러오는 중입니다...</div>
+      </div>
+    </div>
+    <div class="page" id="pg-monitor">
+      <div class="sec-card"><div class="sec-head"><div class="sec-title">🖥️ 실시간 모니터</div></div>
+        <div style="padding:40px;text-align:center;color:var(--txt2)">실시간 모니터링 데이터를 불러오는 중입니다...</div>
+      </div>
+    </div>
+    <div class="page" id="pg-games">
+      <div class="quick-bar">
+        <button class="qbtn primary" onclick="openModal('addGame')">➕ 게임 추가</button>
+        <button class="qbtn" onclick="showToast('📊','리포트를 생성합니다.')">📊 리포트</button>
+      </div>
+      <div class="sec-card">
+        <div class="sec-head"><div class="sec-title" id="pg-games-title">게임 관리</div></div>
+        <table class="dtbl"><thead><tr><th>게임명</th><th>카테고리</th><th>상태</th><th>접속자</th><th>베팅</th><th>ON/OFF</th></tr></thead>
+        <tbody id="pg-games-tbody"></tbody></table>
+      </div>
+    </div>
+    <div class="page" id="pg-users">
+      <div class="sec-card"><div class="sec-head"><div class="sec-title">👥 유저 목록</div></div>
+        <div class="user-grid" id="user-grid2"></div>
+      </div>
+    </div>
+    <div class="page" id="pg-deposit">
+      <div class="sec-card"><div class="sec-head"><div class="sec-title">💳 입출금 관리</div><span class="pill live">● 3건 대기</span></div>
+        <div style="padding:40px;text-align:center;color:var(--txt2)">입출금 요청 목록을 불러오는 중입니다...</div>
+      </div>
+    </div>
+    <div class="page" id="pg-ban">
+      <div class="sec-card"><div class="sec-head"><div class="sec-title">🚫 제재 관리</div></div>
+        <div style="padding:40px;text-align:center;color:var(--txt2)">제재 목록을 불러오는 중입니다...</div>
+      </div>
+    </div>
+    <div class="page" id="pg-notif">
+      <div class="sec-card"><div class="sec-head"><div class="sec-title">🔔 알림</div><span class="pill live">● 7건</span></div>
+        <div style="padding:40px;text-align:center;color:var(--txt2)">알림 목록을 불러오는 중입니다...</div>
+      </div>
+    </div>
+    <div class="page" id="pg-logs">
+      <div class="sec-card"><div class="sec-head"><div class="sec-title">🔐 보안 로그</div></div>
+        <div class="log-body" id="log-body2" style="max-height:400px;"></div>
+      </div>
+    </div>
+    <div class="page" id="pg-settings">
+      <div class="sec-card"><div class="sec-head"><div class="sec-title">🛡️ 권한 / 설정</div></div>
+        <div style="padding:40px;text-align:center;color:var(--txt2)">설정 페이지를 불러오는 중입니다...</div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main-wrap -->
+
+<!-- MODAL: 게임 추가 -->
+<div class="modal-bg" id="modal-addGame">
+  <div class="modal">
+    <div class="modal-title">➕ 게임 추가</div>
+    <div class="modal-sub">새 게임을 라인업에 추가합니다.</div>
+    <div class="form-row"><label class="form-label">게임명</label><input type="text" class="form-input" placeholder="예: 코리안 스피드 바카라 D"></div>
+    <div class="form-row"><label class="form-label">카테고리</label>
+      <select class="form-select">
+        <option>바카라 &amp; 식보</option><option>블랙잭</option><option>하이로 &amp; 드래곤타이거</option>
+        <option>게임 쇼</option><option>룰렛</option><option>포커</option>
+        <option>보드 게임</option><option>인스턴트 게임</option><option>1인칭</option>
+      </select>
+    </div>
+    <div class="form-row"><label class="form-label">최소 베팅</label><input type="text" class="form-input" placeholder="예: ₩1,000"></div>
+    <div class="form-row"><label class="form-label">초기 상태</label>
+      <select class="form-select"><option value="live">LIVE</option><option value="maint">점검 중</option><option value="off">OFF</option></select>
+    </div>
+    <div class="modal-footer">
+      <button class="qbtn" onclick="closeModal('addGame')">취소</button>
+      <button class="qbtn primary" onclick="closeModal('addGame');showToast('✅','게임이 추가되었습니다.')">추가 확인</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- 모바일 하단 탭바 -->
+<div class="mob-tabbar" id="mob-tabbar">
+  <button class="mob-tab active" onclick="mobTab('dashboard',this)">
+    <span class="mob-tab-ico">📊</span>대시보드
+  </button>
+  <button class="mob-tab" onclick="mobTab('gamemgmt',this)">
+    <span class="mob-tab-ico">🎮</span>게임관리
+  </button>
+  <button class="mob-tab" onclick="mobTab('users',this)">
+    <span class="mob-tab-ico">👥</span>유저
+  </button>
+  <button class="mob-tab" onclick="mobTab('notif',this)">
+    <span class="mob-tab-ico">🔔</span>알림
+  </button>
+  <button class="mob-tab" onclick="toggleSidebar()">
+    <span class="mob-tab-ico">☰</span>더보기
+  </button>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+/* ─────────────────────────────────────────
+   게임 데이터 (카지노 사이트 전체 카테고리)
+───────────────────────────────────────── */
+var ALL_GAMES = [
+  /* 바카라 & 식보 */
+  {ico:'🃏',name:'Xclusive 코리안 스피드 바카라 A',cat:'바카라',tag:'excl',status:'live',users:25,bet:'₩10,000'},
+  {ico:'🃏',name:'Xclusive 코리안 스피드 바카라 B',cat:'바카라',tag:'excl',status:'live',users:11,bet:'₩10,000'},
+  {ico:'🃏',name:'Xclusive 코리안 스피드 바카라 C',cat:'바카라',tag:'excl',status:'live',users:9,bet:'₩10,000'},
+  {ico:'🃏',name:'Xclusive 스피드 바카라 A',cat:'바카라',tag:'excl',status:'live',users:51,bet:'₩10,000'},
+  {ico:'🃏',name:'Xclusive 스피드 바카라 B',cat:'바카라',tag:'excl',status:'live',users:73,bet:'₩10,000'},
+  {ico:'🃏',name:'코리안 스피드 바카라 A',cat:'바카라',tag:'',status:'live',users:240,bet:'₩10,000'},
+  {ico:'🃏',name:'스피드 바카라 A',cat:'바카라',tag:'',status:'live',users:2552,bet:'₩10,000'},
+  {ico:'🎲',name:'슈퍼 식보',cat:'바카라',tag:'',status:'live',users:1353,bet:'₩400'},
+  {ico:'🎴',name:'판탄',cat:'바카라',tag:'',status:'live',users:2760,bet:'₩400'},
+  {ico:'⚡',name:'코리안 라이트닝 바카라',cat:'바카라',tag:'excl',status:'live',users:40,bet:'₩2,000'},
+  {ico:'🌳',name:'번영의 나무 바카라',cat:'바카라',tag:'',status:'live',users:326,bet:'₩2,000'},
+  {ico:'🌳',name:'코리안 번영의 나무 바카라',cat:'바카라',tag:'',status:'live',users:212,bet:'₩2,000'},
+  {ico:'🃏',name:'올웨이즈 9 바카라',cat:'바카라',tag:'',status:'live',users:192,bet:'₩2,000'},
+  {ico:'🃏',name:'살롱 프라이빗 바카라 E',cat:'바카라',tag:'salon',status:'live',users:1,bet:'₩100만'},
+  {ico:'🃏',name:'코리안 살롱 프라이빗 바카라',cat:'바카라',tag:'salon',status:'live',users:3,bet:'₩100만'},
+  /* 블랙잭 */
+  {ico:'🃏',name:'코리안 달러 파워 블랙잭',cat:'블랙잭',tag:'',status:'live',users:2,bet:'₩10,000'},
+  {ico:'🃏',name:'쉬운 블랙잭',cat:'블랙잭',tag:'',status:'live',users:50,bet:'₩2,000'},
+  {ico:'♾️',name:'인피니티 블랙잭',cat:'블랙잭',tag:'',status:'live',users:189,bet:'₩5,000'},
+  {ico:'🎲',name:'크랩스',cat:'블랙잭',tag:'',status:'live',users:136,bet:'₩1,000'},
+  {ico:'🃏',name:'VIP 베팅 스태커 블랙잭 8',cat:'블랙잭',tag:'',status:'live',users:0,bet:'₩10만'},
+  {ico:'🃏',name:'코리안 스피드 블랙잭 A',cat:'블랙잭',tag:'',status:'live',users:0,bet:'₩40,000'},
+  {ico:'🃏',name:'Evo 스피드 블랙잭 1',cat:'블랙잭',tag:'',status:'live',users:0,bet:'₩30,000'},
+  {ico:'🃏',name:'파워 블랙잭',cat:'블랙잭',tag:'',status:'live',users:54,bet:'₩2,000'},
+  {ico:'🆓',name:'인피니티 프리 베팅 블랙잭',cat:'블랙잭',tag:'',status:'live',users:140,bet:'₩2,000'},
+  {ico:'🃏',name:'VIP 올웨이즈 6 블랙잭 1',cat:'블랙잭',tag:'new',status:'live',users:0,bet:'₩10만'},
+  {ico:'🃏',name:'프리베팅 VIP 블랙잭 A',cat:'블랙잭',tag:'',status:'live',users:0,bet:'₩10만'},
+  /* 하이로 & 드래곤타이거 */
+  {ico:'🐉',name:'용용',cat:'하이로',tag:'new',status:'live',users:61,bet:'₩1,000'},
+  {ico:'🐉',name:'코리안 드래곤타이거',cat:'하이로',tag:'',status:'live',users:20,bet:'₩1,000'},
+  {ico:'⚡',name:'코리안 라이트닝 드래곤 타이거',cat:'하이로',tag:'',status:'live',users:9,bet:'₩1,000'},
+  {ico:'⚾',name:'코리안 달러 베이스볼 스튜디오',cat:'하이로',tag:'',status:'live',users:1,bet:'₩2,000'},
+  {ico:'🐉',name:'드래곤 타이거',cat:'하이로',tag:'',status:'live',users:317,bet:'₩1,000'},
+  {ico:'🦅',name:'드래곤 타이거 피닉스',cat:'하이로',tag:'',status:'live',users:15,bet:'₩1,000'},
+  {ico:'⚡',name:'라이트닝 드래곤 타이거',cat:'하이로',tag:'',status:'live',users:169,bet:'₩1,000'},
+  {ico:'🃏',name:'슈퍼 내부 외부',cat:'하이로',tag:'',status:'live',users:197,bet:'₩1,000'},
+  {ico:'🐉',name:'슈퍼 스피드 드래곤 타이거',cat:'하이로',tag:'',status:'live',users:39,bet:'₩1,000'},
+  {ico:'⚔️',name:'전쟁',cat:'하이로',tag:'',status:'live',users:19,bet:'₩1,000'},
+  {ico:'⚽',name:'풋볼 스튜디오',cat:'하이로',tag:'',status:'live',users:420,bet:'₩200'},
+  /* 게임 쇼 */
+  {ico:'✈️',name:'레드 배론',cat:'게임쇼',tag:'new',status:'live',users:170,bet:'₩200'},
+  {ico:'⚽',name:'EVO 파워볼',cat:'게임쇼',tag:'',status:'live',users:15,bet:'₩2,000'},
+  {ico:'⚾',name:'코리안 달러 베이스볼 스튜디오',cat:'게임쇼',tag:'',status:'live',users:1,bet:'₩2,000'},
+  {ico:'🎡',name:'크레이지 타임',cat:'게임쇼',tag:'',status:'live',users:5679,bet:'₩200'},
+  {ico:'🎣',name:'얼음 낚시',cat:'게임쇼',tag:'',status:'live',users:4104,bet:'₩200'},
+  {ico:'🔵',name:'메가 볼',cat:'게임쇼',tag:'',status:'live',users:411,bet:'₩20'},
+  {ico:'🐎',name:'레이스 트랙',cat:'게임쇼',tag:'',status:'live',users:159,bet:'₩200'},
+  {ico:'🎩',name:'MONOPOLY 빅 볼러',cat:'게임쇼',tag:'',status:'live',users:3697,bet:'₩200'},
+  {ico:'⚡',name:'라이트닝 스톰',cat:'게임쇼',tag:'',status:'live',users:2079,bet:'₩100'},
+  {ico:'🎡',name:'펑키 타임',cat:'게임쇼',tag:'',status:'live',users:2283,bet:'₩200'},
+  {ico:'🎰',name:'XXXtreme 라이트닝 룰렛',cat:'게임쇼',tag:'',status:'live',users:914,bet:'₩400'},
+  {ico:'🎡',name:'크레이지 타임 A',cat:'게임쇼',tag:'',status:'live',users:1737,bet:'₩200'},
+  {ico:'🎱',name:'크레이지 볼',cat:'게임쇼',tag:'',status:'live',users:2267,bet:'₩200'},
+  {ico:'🎰',name:'라이트닝 룰렛',cat:'게임쇼',tag:'',status:'live',users:888,bet:'₩400'},
+  {ico:'🎩',name:'MONOPOLY 라이브',cat:'게임쇼',tag:'',status:'live',users:767,bet:'₩200'},
+  /* 룰렛 */
+  {ico:'🎰',name:'로투스 룰렛',cat:'룰렛',tag:'excl',status:'live',users:5,bet:'₩1,000'},
+  {ico:'🎰',name:'파이어볼 룰렛',cat:'룰렛',tag:'',status:'live',users:64,bet:'₩400'},
+  {ico:'🎰',name:'슈퍼 스피드 룰렛',cat:'룰렛',tag:'',status:'live',users:100,bet:'₩200'},
+  {ico:'🎰',name:'스피드 자동 룰렛',cat:'룰렛',tag:'',status:'live',users:254,bet:'₩200'},
+  {ico:'🎰',name:'오토 룰렛',cat:'룰렛',tag:'',status:'live',users:1318,bet:'₩200'},
+  {ico:'🎰',name:'오토 룰렛 VIP',cat:'룰렛',tag:'',status:'live',users:234,bet:'₩200'},
+  {ico:'🎰',name:'자동 라이트닝 룰렛',cat:'룰렛',tag:'',status:'live',users:107,bet:'₩200'},
+  {ico:'🎰',name:'XXXtreme 라이트닝 룰렛',cat:'룰렛',tag:'',status:'live',users:883,bet:'₩400'},
+  {ico:'🎰',name:'골드 볼트 룰렛',cat:'룰렛',tag:'',status:'live',users:181,bet:'₩400'},
+  {ico:'🎰',name:'더블 볼 룰렛',cat:'룰렛',tag:'',status:'live',users:21,bet:'₩400'},
+  {ico:'🎰',name:'라이트닝 룰렛',cat:'룰렛',tag:'',status:'live',users:893,bet:'₩400'},
+  {ico:'🎰',name:'레드 도어 룰렛',cat:'룰렛',tag:'',status:'live',users:634,bet:'₩400'},
+  {ico:'🎰',name:'아메리칸 룰렛',cat:'룰렛',tag:'',status:'live',users:64,bet:'₩400'},
+  {ico:'🎰',name:'VIP 룰렛',cat:'룰렛',tag:'',status:'live',users:63,bet:'₩1,000'},
+  {ico:'🎰',name:'이머지브 룰렛',cat:'룰렛',tag:'',status:'live',users:672,bet:'₩1,000'},
+  {ico:'🎰',name:'축구 스튜디오 룰렛',cat:'룰렛',tag:'',status:'live',users:57,bet:'₩1,000'},
+  {ico:'🎰',name:'살롱 프라이빗 룰렛',cat:'룰렛',tag:'salon',status:'live',users:0,bet:'₩10만'},
+  /* 포커 */
+  {ico:'♠️',name:'3카드 포커',cat:'포커',tag:'',status:'live',users:18,bet:'₩1,000'},
+  {ico:'♠️',name:'슈퍼 내부 외부',cat:'포커',tag:'',status:'live',users:194,bet:'₩1,000'},
+  {ico:'♠️',name:'얼티밋 텍사스 홀덤',cat:'포커',tag:'',status:'live',users:58,bet:'₩1,000'},
+  {ico:'♠️',name:'카드 3장',cat:'포커',tag:'',status:'live',users:24,bet:'₩1,000'},
+  {ico:'♠️',name:'카지노 홀덤',cat:'포커',tag:'',status:'live',users:87,bet:'₩1,000'},
+  {ico:'♠️',name:'캐리비안 스터드 포커',cat:'포커',tag:'',status:'live',users:16,bet:'₩1,000'},
+  {ico:'♠️',name:'텍사스 홀덤 보너스 포커',cat:'포커',tag:'',status:'live',users:49,bet:'₩1,000'},
+  {ico:'♠️',name:'투 헨드 카지노 홀덤',cat:'포커',tag:'',status:'live',users:41,bet:'₩1,000'},
+  /* 보드 게임 */
+  {ico:'🎴',name:'판탄',cat:'보드',tag:'',status:'live',users:265,bet:'₩400'},
+  {ico:'⚡',name:'라이트닝 스톰',cat:'보드',tag:'',status:'live',users:1689,bet:'₩100'},
+  {ico:'🎰',name:'오토 룰렛',cat:'보드',tag:'',status:'live',users:1189,bet:'₩200'},
+  {ico:'♠️',name:'카지노 홀덤',cat:'보드',tag:'',status:'live',users:121,bet:'₩1,000'},
+  {ico:'🔵',name:'메가 볼',cat:'보드',tag:'',status:'live',users:388,bet:'₩20'},
+  {ico:'🎡',name:'펑키 타임',cat:'보드',tag:'',status:'live',users:2540,bet:'₩200'},
+  {ico:'⬛',name:'인피니티 블랙잭',cat:'보드',tag:'',status:'live',users:217,bet:'₩5,000'},
+  {ico:'🎡',name:'이머지브 룰렛',cat:'보드',tag:'',status:'live',users:720,bet:'₩1,000'},
+  {ico:'🎡',name:'룰렛',cat:'보드',tag:'',status:'live',users:203,bet:'₩1,000'},
+  {ico:'🎱',name:'구슬 레이스',cat:'보드',tag:'',status:'live',users:64,bet:'₩200'},
+  {ico:'🎰',name:'파이어볼 룰렛',cat:'보드',tag:'',status:'live',users:74,bet:'₩200'},
+  {ico:'💰',name:'크레이지 코인 플립',cat:'보드',tag:'',status:'live',users:143,bet:'₩200'},
+  {ico:'🎰',name:'라이트닝 다이스',cat:'보드',tag:'',status:'live',users:228,bet:'₩400'},
+  {ico:'🎰',name:'라이트닝 볼',cat:'보드',tag:'',status:'live',users:39,bet:'₩20'},
+  {ico:'🎡',name:'드림캐처',cat:'보드',tag:'',status:'live',users:207,bet:'₩200'},
+  /* 인스턴트 & 1인칭 */
+  {ico:'✈️',name:'1인칭 레드 배론',cat:'인스턴트',tag:'new',status:'live',users:122,bet:'₩200'},
+  {ico:'✈️',name:'1인칭 레드 배론 (1인칭)',cat:'1인칭',tag:'new',status:'live',users:138,bet:'₩200'},
+];
+
+var filteredGames = ALL_GAMES.slice();
+
+/* ─────────────────────
+   TIME
+───────────────────── */
+function updateTime() {
+  var n = new Date();
+  document.getElementById('live-time').textContent = n.toLocaleTimeString('ko-KR',{hour12:false});
+}
+updateTime(); setInterval(updateTime, 1000);
+
+/* ─────────────────────
+   CHART
+───────────────────── */
+var chartData = {
+  '1H': {labels:['00:00','01:00','02:00','03:00','04:00','05:00','06:00'], vals:[320,480,390,610,540,780,650]},
+  '6H': {labels:['18:00','19:00','20:00','21:00','22:00','23:00','00:00'], vals:[520,730,940,1180,1050,870,620]},
+  '24H':{labels:['00:00','04:00','08:00','12:00','16:00','20:00','24:00'], vals:[310,490,1120,1680,1430,1240,650]},
+  '7D': {labels:['월','화','수','목','금','토','일'], vals:[2100,3400,2900,4100,3800,5200,4326]},
+};
+var currentTab = '1H';
+
+function buildChart() {
+  var d = chartData[currentTab];
+  var W=600,H=160,PAD=10;
+  var mn=Math.min.apply(null,d.vals)-10, mx=Math.max.apply(null,d.vals)+10;
+  var pts=d.vals.map(function(v,i){
+    return [PAD+(W-PAD*2)*(i/(d.vals.length-1)), H-PAD-(v-mn)/(mx-mn)*(H-PAD*2)];
+  });
+  var lineD=pts.map(function(p,i){return (i===0?'M':'L')+p[0]+','+p[1];}).join(' ');
+  var areaD=lineD+' L'+pts[pts.length-1][0]+','+H+' L'+pts[0][0]+','+H+' Z';
+  document.getElementById('chart-line').setAttribute('d',lineD);
+  document.getElementById('chart-area').setAttribute('d',areaD);
+  document.getElementById('chart-dots').innerHTML=pts.map(function(p){
+    return '<circle class="c-dot" cx="'+p[0]+'" cy="'+p[1]+'" r="4"/>';
+  }).join('');
+  document.getElementById('chart-labels').innerHTML=d.labels.map(function(l){
+    return '<span class="c-lbl">'+l+'</span>';
+  }).join('');
+}
+buildChart();
+
+function setTab(el) {
+  el.closest('.sec-actions').querySelectorAll('.cat-tab').forEach(function(t){t.classList.remove('active');});
+  el.classList.add('active');
+  currentTab = el.textContent.trim();
+  buildChart();
+}
+
+/* ─────────────────────
+   PAGE 전환
+───────────────────── */
+var pageMap = {
+  'dashboard':'pg-dashboard','analytics':'pg-analytics','monitor':'pg-monitor',
+  'gamemgmt':'pg-gamemgmt','games':'pg-games','users':'pg-users',
+  'deposit':'pg-deposit','ban':'pg-ban','notif':'pg-notif',
+  'logs':'pg-logs','settings':'pg-settings'
+};
+
+function showPage(key, navEl) {
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  var pg = document.getElementById(pageMap[key]);
+  if(pg) pg.classList.add('active');
+  if(navEl) {
+    document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active');});
+    navEl.classList.add('active');
+    document.getElementById('page-title').textContent = navEl.textContent.replace(/\d+/g,'').trim();
+    document.getElementById('page-crumb').textContent = 'Evolution Admin / ' + navEl.textContent.replace(/\d+/g,'').trim();
+  }
+  if(key === 'logs') buildLogPage();
+  if(key === 'users') buildUsers2();
+}
+
+/* ─────────────────────
+   DASHBOARD 게임 테이블
+───────────────────── */
+function buildDashTable() {
+  var tbody = document.getElementById('dash-tbody');
+  var dashGames = [
+    {ico:'🃏',name:'코리안 스피드 바카라 A',cat:'바카라',status:'live',users:2,bet:'₩10,000'},
+    {ico:'🃏',name:'스피드 바카라 A',cat:'바카라',status:'live',users:1,bet:'₩10,000'},
+    {ico:'🎡',name:'크레이지 타임',cat:'게임쇼',status:'live',users:1,bet:'₩200'},
+    {ico:'🎰',name:'라이트닝 룰렛',cat:'룰렛',status:'live',users:1,bet:'₩400'},
+    {ico:'🃏',name:'인피니티 블랙잭',cat:'블랙잭',status:'live',users:0,bet:'₩5,000'},
+    {ico:'🐉',name:'드래곤 타이거',cat:'하이로',status:'live',users:0,bet:'₩1,000'},
+    {ico:'🎩',name:'MONOPOLY 빅 볼러',cat:'게임쇼',status:'live',users:0,bet:'₩200'},
+    {ico:'🎰',name:'오토 룰렛',cat:'룰렛',status:'live',users:0,bet:'₩200'},
+  ];
+  tbody.innerHTML = dashGames.map(function(g) {
+    return '<tr>'+
+      '<td><div class="td-game"><div class="g-ico">'+g.ico+'</div><div><div class="td-name">'+g.name+'</div><div class="td-cat">'+g.cat+'</div></div></div></td>'+
+      '<td><span class="pill '+g.status+'">'+statusLabel(g.status)+'</span></td>'+
+      '<td><span class="mono">'+g.users.toLocaleString()+'</span></td>'+
+      '<td><span class="mono">'+g.bet+'</span></td>'+
+      '<td><button class="toggle-btn '+(g.status==='live'?'on':'off')+'" onclick="toggleGame(this)"></button></td>'+
+    '</tr>';
+  }).join('');
+}
+buildDashTable();
+
+/* ─────────────────────
+   전체 게임 관리 테이블
+───────────────────── */
+function buildGmTable(data) {
+  var tbody = document.getElementById('gm-tbody');
+  if(!tbody) return;
+  tbody.innerHTML = data.map(function(g,i) {
+    var tagHtml = g.tag ? '<span class="tag '+g.tag+'">'+tagLabel(g.tag)+'</span>' : '';
+    return '<tr>'+
+      '<td style="color:var(--txt3);font-size:11px;">'+(i+1)+'</td>'+
+      '<td><div class="td-game"><div class="g-ico">'+g.ico+'</div><div><div class="td-name">'+g.name+'</div><div class="td-cat">'+g.cat+'</div></div></div></td>'+
+      '<td><span class="pill excl" style="background:rgba(0,212,255,0.08);color:var(--cyan)">'+g.cat+'</span></td>'+
+      '<td>'+tagHtml+'</td>'+
+      '<td><span class="pill '+g.status+'">'+statusLabel(g.status)+'</span></td>'+
+      '<td><span class="mono">'+g.users.toLocaleString()+'</span></td>'+
+      '<td><span class="mono">'+g.bet+'</span></td>'+
+      '<td><button class="toggle-btn '+(g.status==='live'?'on':'off')+'" onclick="toggleGame(this)"></button></td>'+
+      '<td><button class="qbtn" style="font-size:10px;padding:4px 10px;" onclick="showToast(\'⚙️\',\''+g.name+' 설정 페이지로 이동합니다.\')">설정</button></td>'+
+    '</tr>';
+  }).join('');
+}
+buildGmTable(ALL_GAMES);
+
+function filterCat(cat, el) {
+  document.getElementById('cat-tabs').querySelectorAll('.cat-tab').forEach(function(t){t.classList.remove('active');});
+  el.classList.add('active');
+  filteredGames = (cat === '전체') ? ALL_GAMES.slice() : ALL_GAMES.filter(function(g){return g.cat.indexOf(cat)>-1;});
+  buildGmTable(filteredGames);
+}
+
+function searchGames(q) {
+  var base = filteredGames;
+  var result = q ? base.filter(function(g){return g.name.indexOf(q)>-1 || g.cat.indexOf(q)>-1;}) : base;
+  buildGmTable(result);
+}
+
+function filterStatus(st) {
+  var base = filteredGames;
+  var result = st ? base.filter(function(g){return g.status===st;}) : base;
+  buildGmTable(result);
+}
+
+function toggleGame(btn) {
+  var isOn = btn.classList.contains('on');
+  btn.classList.toggle('on',!isOn);
+  btn.classList.toggle('off',isOn);
+  var row = btn.closest('tr');
+  var pill = row.querySelector('.pill');
+  if(pill){
+    if(!isOn){pill.className='pill live';pill.textContent='● LIVE';}
+    else{pill.className='pill off';pill.textContent='● OFF';}
+  }
+  showToast(isOn?'⚠️':'✅', isOn?'게임이 비활성화되었습니다.':'게임이 활성화되었습니다.');
+}
+
+function statusLabel(s){
+  if(s==='live') return '● LIVE';
+  if(s==='off') return '● OFF';
+  return '⚙ 점검';
+}
+function tagLabel(t){
+  if(t==='excl') return '독점';
+  if(t==='new') return '신규';
+  if(t==='salon') return '살롱';
+  return '';
+}
+
+/* ─────────────────────
+   USERS
+───────────────────── */
+var USERS = [
+  {name:'김민준',id:'@user_1023',bal:'₩2,340,000',bg:'#f0b429'},
+  {name:'이서연',id:'@user_5581',bal:'₩870,000',bg:'#00d4ff'},
+  {name:'박도현',id:'@user_3392',bal:'₩5,120,000',bg:'#22d47a'},
+  {name:'최수아',id:'@user_7741',bal:'₩430,000',bg:'#ff4757'},
+  {name:'정예준',id:'@user_2210',bal:'₩1,680,000',bg:'#ff8c42'},
+  {name:'강지우',id:'@user_8832',bal:'₩3,250,000',bg:'#9b59b6'},
+];
+function buildUserGrid(id) {
+  var el = document.getElementById(id);
+  if(!el) return;
+  el.innerHTML = USERS.map(function(u){
+    return '<div class="u-card" onclick="showToast(\'👤\',\''+u.name+' 정보를 조회합니다.\')">'+
+      '<div class="u-av" style="background:'+u.bg+'">'+u.name[0]+'</div>'+
+      '<div><div class="u-nm">'+u.name+'</div><div class="u-id">'+u.id+'</div></div>'+
+      '<div class="u-bal"><div class="u-bn">'+u.bal+'</div><div class="u-bl">잔액</div></div>'+
+    '</div>';
+  }).join('');
+}
+buildUserGrid('user-grid');
+function buildUsers2(){buildUserGrid('user-grid2');}
+
+/* ─────────────────────
+   LOGS
+───────────────────── */
+var LOG_COLORS = {'green':'#22d47a','cyan':'#00d4ff','gold':'#f0b429','red':'#ff4757','orange':'#ff8c42'};
+var LOG_INIT = [
+  {c:'green',msg:'<b>박도현</b> 유저가 ₩1,200,000 입금을 완료했습니다.',t:'방금'},
+  {c:'cyan',msg:'<b>김민준</b> 유저가 스피드 바카라 A 테이블에 입장했습니다.',t:'00:08'},
+  {c:'green',msg:'<b>강지우</b> 유저가 ₩3,250,000 배팅 정산을 완료했습니다.',t:'00:21'},
+  {c:'gold',msg:'<b>코리안 스피드 바카라 A</b> 신규 배팅 ₩580,000 접수.',t:'00:34'},
+  {c:'cyan',msg:'<b>이서연</b> 유저가 룰렛 테이블에 입장했습니다.',t:'00:47'},
+  {c:'green',msg:'<b>크레이지 타임</b> 라운드 배팅 집계 완료 — ₩2,140,000.',t:'01:03'},
+  {c:'gold',msg:'<b>정예준</b> 유저 블랙잭 ₩450,000 승리 정산 완료.',t:'01:18'},
+  {c:'green',msg:'<b>DB 백업</b>이 완료되었습니다.',t:'01:45'},
+];
+function buildLogs(id) {
+  var el = document.getElementById(id);
+  if(!el) return;
+  el.innerHTML = LOG_INIT.map(function(l){
+    return '<div class="log-item"><div class="log-dot" style="background:'+LOG_COLORS[l.c]+'"></div>'+
+      '<div class="log-txt">'+l.msg+'</div><div class="log-time">'+l.t+'</div></div>';
+  }).join('');
+}
+buildLogs('log-body');
+function buildLogPage(){buildLogs('log-body2');}
+
+/* 실시간 로그 주입 */
+var LOG_LIVE=[
+  {c:'green',msg:'<b>크레이지 타임</b> 라운드 배팅 ₩780,000 접수되었습니다.'},
+  {c:'cyan',msg:'<b>박도현</b> 유저가 ₩500,000 출금 요청을 했습니다.'},
+  {c:'gold',msg:'<b>강지우</b> — 바카라 A 테이블 ₩1,100,000 배팅 확정.'},
+  {c:'green',msg:'<b>이서연</b> 유저 룰렛 ₩230,000 당첨 정산 완료.'},
+  {c:'cyan',msg:'<b>최수아</b> 유저가 게임쇼 테이블에 입장했습니다.'},
+  {c:'gold',msg:'<b>김민준</b> 스피드 바카라 A — 연속 3판 배팅 접수.'},
+];
+var lIdx=0;
+setInterval(function(){
+  var body=document.getElementById('log-body');
+  if(!body) return;
+  var l=LOG_LIVE[lIdx%LOG_LIVE.length];
+  var now=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
+  var el=document.createElement('div');
+  el.className='log-item';
+  el.innerHTML='<div class="log-dot" style="background:'+LOG_COLORS[l.c]+'"></div>'+
+    '<div class="log-txt">'+l.msg+'</div><div class="log-time">'+now+'</div>';
+  body.insertBefore(el,body.firstChild);
+  if(body.children.length>20) body.removeChild(body.lastChild);
+  lIdx++;
+},4000);
+
+/* ─────────────────────
+   TOAST
+───────────────────── */
+function showToast(icon, msg) {
+  var tc=document.getElementById('toast-container');
+  var t=document.createElement('div');
+  t.className='toast';
+  t.innerHTML='<span style="font-size:15px">'+icon+'</span><span style="flex:1">'+msg+'</span>';
+  tc.appendChild(t);
+  setTimeout(function(){t.style.opacity='0';t.style.transition='opacity 0.3s';},2800);
+  setTimeout(function(){t.remove();},3100);
+}
+
+/* ─────────────────────
+   MODAL
+───────────────────── */
+function openModal(key){document.getElementById('modal-'+key).classList.add('open');}
+function closeModal(key){document.getElementById('modal-'+key).classList.remove('open');}
+document.querySelectorAll('.modal-bg').forEach(function(mb){
+  mb.addEventListener('click',function(e){if(e.target===mb) mb.classList.remove('open');});
+});
+
+/* ─────────────────────
+   MOBILE SIDEBAR
+───────────────────── */
+function toggleSidebar() {
+  var sb = document.querySelector('.sidebar');
+  var ov = document.getElementById('sidebar-overlay');
+  var isOpen = sb.classList.contains('open');
+  if (isOpen) {
+    sb.classList.remove('open');
+    ov.classList.remove('open');
+  } else {
+    sb.classList.add('open');
+    ov.classList.add('open');
+  }
+}
+function closeSidebar() {
+  document.querySelector('.sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+}
+
+/* ─────────────────────
+   MOBILE BOTTOM TAB
+───────────────────── */
+function mobTab(key, el) {
+  // 탭 active
+  document.querySelectorAll('.mob-tab').forEach(function(t){t.classList.remove('active');});
+  if(el) el.classList.add('active');
+  // 사이드바 닫기
+  closeSidebar();
+  // 페이지 전환
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  var pg = document.getElementById(pageMap[key]);
+  if(pg) pg.classList.add('active');
+  document.getElementById('page-title').textContent = key === 'dashboard' ? '대시보드'
+    : key === 'gamemgmt' ? '전체 게임 관리'
+    : key === 'users' ? '유저 목록'
+    : key === 'notif' ? '알림' : '';
+  // 스크롤 맨 위
+  document.querySelector('.content').scrollTop = 0;
+}
+
+/* nav-item 클릭 시 모바일에서 사이드바 닫기 */
+document.querySelectorAll('.nav-item').forEach(function(item) {
+  item.addEventListener('click', function() {
+    if (window.innerWidth <= 768) closeSidebar();
+  });
+});
+
+/* showPage 오버라이드: 모바일 사이드바 닫기 포함 */
+var _origShowPage = showPage;
+showPage = function(key, navEl) {
+  _origShowPage(key, navEl);
+  if (window.innerWidth <= 768) closeSidebar();
+  document.querySelector('.content').scrollTop = 0;
+};
+
+</script>
+</body>
+</html>
